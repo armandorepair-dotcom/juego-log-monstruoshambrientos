@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e1b4b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Los Monstruos Hambrientos 👾🍎 | Así Aprenderás… Jugando</title>
+
+  <!-- Manifiesto PWA dinámico con ícono SVG integrado -->
+  <link id="pwa-manifest" rel="manifest" />
+
+  <style>
+    :root {
+      --bg-top: #1e1b4b;
+      --bg-mid: #312e81;
+      --bg-bot: #0f172a;
+      --green-main: #22c55e;
+      --green-dark: #15803d;
+      --blue-main: #3b82f6;
+      --blue-dark: #1d4ed8;
+      --red-main: #ef4444;
+      --red-dark: #b91c1c;
+      --gold: #fbbf24;
+      --card-bg: rgba(255, 255, 255, 0.96);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 15%, var(--bg-mid), var(--bg-top) 55%, var(--bg-bot) 100%);
+      color: #fff;
+    }
+
+    /* Fondo animado de estrellas y burbujas */
+    .bg-stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 15% 20%, rgba(255,255,255,0.6), transparent),
+        radial-gradient(3px 3px at 75% 15%, rgba(251,191,36,0.7), transparent),
+        radial-gradient(2px 2px at 45% 35%, rgba(255,255,255,0.5), transparent),
+        radial-gradient(3px 3px at 88% 42%, rgba(96,165,250,0.6), transparent),
+        radial-gradient(2px 2px at 25% 60%, rgba(255,255,255,0.4), transparent);
+      animation: twinkle 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.6; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.03); }
+    }
+
+    /* Canvas de efectos visuales (partículas, migajas, confeti) */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    /* Contenedor principal */
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100dvh;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: clamp(8px, 1.5vh, 16px);
+      gap: clamp(6px, 1.2vh, 14px);
+    }
+
+    /* Barra superior HUD */
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 8px 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff;
+      font-weight: 900;
+      font-size: clamp(0.65rem, 1.2vw, 0.78rem);
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+    }
+
+    .game-title {
+      font-size: clamp(1rem, 2.2vw, 1.45rem);
+      font-weight: 900;
+      background: linear-gradient(to right, #fde047, #ffffff, #93c5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: clamp(0.8rem, 1.5vw, 0.95rem);
+    }
+
+    .progress-wrap {
+      width: clamp(90px, 14vw, 150px);
+      height: 14px;
+      background: rgba(0, 0, 0, 0.45);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #facc15);
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .hud-btn {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      border: none;
+      border-bottom: 3px solid #0369a1;
+      color: #fff;
+      font-weight: 800;
+      font-size: clamp(0.78rem, 1.4vw, 0.9rem);
+      padding: 7px 13px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s, filter 0.15s;
+    }
+
+    .hud-btn:active {
+      transform: translateY(2px);
+      border-bottom-width: 1px;
+    }
+
+    .hud-btn.audio-off {
+      background: linear-gradient(180deg, #64748b, #475569);
+      border-bottom-color: #334155;
+    }
+
+    /* Banner de mensaje / retroalimentación */
+    .speech-banner {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      padding: 6px 14px;
+      font-size: clamp(0.88rem, 1.8vw, 1.15rem);
+      font-weight: 700;
+      color: #fef08a;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Zona de los 3 Monstruos */
+    .monsters-arena {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(8px, 1.8vw, 20px);
+      align-items: stretch;
+      min-height: 0;
+    }
+
+    .monster-zone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 24px;
+      padding: clamp(8px, 1.4vh, 14px);
+      background: rgba(255, 255, 255, 0.07);
+      border: 3px dashed rgba(255, 255, 255, 0.22);
+      transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      cursor: pointer;
+    }
+
+    .monster-zone[data-monster="green"] {
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.14), rgba(21, 128, 61, 0.28));
+      border-color: rgba(74, 222, 128, 0.45);
+    }
+
+    .monster-zone[data-monster="blue"] {
+      background: linear-gradient(180deg, rgba(59, 130, 246, 0.14), rgba(29, 78, 216, 0.28));
+      border-color: rgba(96, 165, 250, 0.45);
+    }
+
+    .monster-zone[data-monster="red"] {
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.14), rgba(185, 28, 28, 0.28));
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+
+    .monster-zone.hovered {
+      transform: scale(1.04);
+      border-style: solid;
+      box-shadow: 0 0 30px rgba(250, 204, 21, 0.55);
+      border-color: #fde047;
+    }
+
+    .monster-name-tag {
+      font-size: clamp(0.78rem, 1.4vw, 0.95rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    .monster-avatar-wrap {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      overflow: visible;
+    }
+
+    .monster-svg {
+      width: clamp(105px, 21vw, 205px);
+      height: clamp(105px, 23vh, 205px);
+      max-width: 100%;
+      max-height: 100%;
+      overflow: visible;
+      transform-origin: center bottom;
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: monsterIdle 2.8s ease-in-out infinite;
+      filter: drop-shadow(0 10px 14px rgba(0,0,0,0.45));
+    }
+
+    .monster-zone[data-monster="blue"] .monster-svg { animation-delay: 0.4s; }
+    .monster-zone[data-monster="red"] .monster-svg { animation-delay: 0.8s; }
+
+    @keyframes monsterIdle {
+      0%, 100% { transform: scale(var(--m-scale, 1)) translateY(0px); }
+      50% { transform: scale(var(--m-scale, 1)) translateY(-6px); }
+    }
+
+    .monster-svg.chomp {
+      animation: monsterChomp 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+    }
+
+    @keyframes monsterChomp {
+      0% { transform: scale(var(--m-scale, 1)); }
+      30% { transform: scale(calc(var(--m-scale, 1) * 1.26)) rotate(-4deg); }
+      60% { transform: scale(calc(var(--m-scale, 1) * 0.94)) rotate(4deg); }
+      100% { transform: scale(var(--m-scale, 1)) rotate(0deg); }
+    }
+
+    .monster-svg.reject {
+      animation: monsterReject 0.45s ease-in-out !important;
+    }
+
+    @keyframes monsterReject {
+      0%, 100% { transform: scale(var(--m-scale, 1)) translateX(0); }
+      20% { transform: scale(var(--m-scale, 1)) translateX(-10px) rotate(-5deg); }
+      40% { transform: scale(var(--m-scale, 1)) translateX(10px) rotate(5deg); }
+      60% { transform: scale(var(--m-scale, 1)) translateX(-8px); }
+      80% { transform: scale(var(--m-scale, 1)) translateX(8px); }
+    }
+
+    /* Boca abierta vs cerrada */
+    .mouth-open { display: none; }
+    .monster-zone.hovered .mouth-closed,
+    .monster-svg.eating .mouth-closed { display: none; }
+    .monster-zone.hovered .mouth-open,
+    .monster-svg.eating .mouth-open { display: block; }
+
+    /* Cartel de la regla de cada monstruo */
+    .rule-sign {
+      width: 100%;
+      background: #fff;
+      color: #0f172a;
+      border-radius: 16px;
+      padding: clamp(6px, 1vh, 10px) 8px;
+      text-align: center;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.28);
+      border: 3px solid transparent;
+    }
+
+    .monster-zone[data-monster="green"] .rule-sign { border-color: var(--green-main); }
+    .monster-zone[data-monster="blue"] .rule-sign { border-color: var(--blue-main); }
+    .monster-zone[data-monster="red"] .rule-sign { border-color: var(--red-main); }
+
+    .rule-title {
+      font-size: clamp(0.75rem, 1.55vw, 1.05rem);
+      font-weight: 900;
+      line-height: 1.15;
+      color: #1e293b;
+    }
+
+    .rule-sub {
+      font-size: clamp(0.65rem, 1.15vw, 0.8rem);
+      font-weight: 700;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    /* Bandeja inferior de objetos arrastrables */
+    .food-tray {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.95));
+      border: 3px solid rgba(251, 191, 36, 0.45);
+      border-radius: 24px;
+      padding: clamp(8px, 1.4vh, 14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 2.5vw, 28px);
+      min-height: clamp(118px, 20vh, 165px);
+      box-shadow: 0 -6px 25px rgba(0,0,0,0.4);
+    }
+
+    .item-slot {
+      width: clamp(92px, 17vw, 138px);
+      height: clamp(98px, 17vh, 140px);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px dashed rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .draggable-item {
+      width: 100%;
+      height: 100%;
+      background: var(--card-bg);
+      border-radius: 20px;
+      border: 3px solid #e2e8f0;
+      box-shadow: 0 7px 0 #94a3b8, 0 12px 20px rgba(0,0,0,0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      cursor: grab;
+      touch-action: none;
+      position: relative;
+      z-index: 20;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s;
+      animation: popIn 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.2) rotate(-12deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .draggable-item:hover {
+      transform: translateY(-4px) scale(1.04);
+    }
+
+    .draggable-item.selected {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.65), 0 8px 18px rgba(0,0,0,0.4);
+      transform: scale(1.07);
+    }
+
+    .draggable-item.dragging {
+      cursor: grabbing;
+      z-index: 100;
+      transition: none;
+      box-shadow: 0 18px 32px rgba(0,0,0,0.5);
+      border-color: #38bdf8;
+    }
+
+    .item-art {
+      width: clamp(54px, 10vw, 82px);
+      height: clamp(54px, 10vh, 82px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .item-art.size-small svg {
+      transform: scale(0.62);
+    }
+
+    .item-label {
+      font-size: clamp(0.7rem, 1.3vw, 0.88rem);
+      font-weight: 900;
+      color: #0f172a;
+      text-align: center;
+      line-height: 1.1;
+      margin-top: 3px;
+      pointer-events: none;
+    }
+
+    .size-tag {
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.62rem;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    /* Pantallas Modales (Inicio, Subida de Nivel, Victoria) */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay-screen.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      background: linear-gradient(180deg, #1e1b4b, #0f172a);
+      border: 3px solid #fbbf24;
+      border-radius: 28px;
+      max-width: 540px;
+      width: 100%;
+      padding: clamp(20px, 4vw, 34px);
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-emoji {
+      font-size: clamp(3rem, 7vw, 4.5rem);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .modal-title {
+      font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+      font-weight: 900;
+      color: #fde047;
+      margin-bottom: 10px;
+    }
+
+    .modal-desc {
+      font-size: clamp(0.95rem, 2vw, 1.12rem);
+      color: #e2e8f0;
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    .rules-preview {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 22px;
+      text-align: left;
+    }
+
+    .rule-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.09);
+      padding: 9px 14px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: clamp(0.85rem, 1.8vw, 1rem);
+    }
+
+    .dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .big-cta-btn {
+      background: linear-gradient(180deg, #22c55e, #16a34a);
+      border: none;
+      border-bottom: 5px solid #15803d;
+      color: #fff;
+      font-size: clamp(1.1rem, 2.4vw, 1.35rem);
+      font-weight: 900;
+      padding: 14px 32px;
+      border-radius: 20px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(34, 197, 94, 0.4);
+      transition: transform 0.15s;
+    }
+
+    .big-cta-btn:hover {
+      transform: scale(1.04);
+    }
+
+    .big-cta-btn:active {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+
+    @media (max-width: 600px) {
+      .hud { padding: 6px 10px; }
+      .brand-badge { display: none; }
+      .monsters-arena { gap: 6px; }
+      .monster-zone { padding: 6px 4px; border-radius: 18px; }
+      .rule-sign { padding: 5px 4px; border-radius: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-stars"></div>
+  <canvas id="fx-canvas"></canvas>
+
+  <div class="app-shell">
+    <!-- Barra superior -->
+    <header class="hud">
+      <div class="brand-group">
+        <span class="brand-badge">Así Aprenderás… Jugando</span>
+        <h1 class="game-title">Los Monstruos Hambrientos 👾🍎</h1>
+      </div>
+
+      <div class="hud-stats">
+        <div class="pill">🏆 Nivel <span id="hud-level">1</span>/5</div>
+        <div class="pill">
+          <span>🍽️</span>
+          <div class="progress-wrap">
+            <div class="progress-fill" id="hud-progress"></div>
+          </div>
+          <span id="hud-count">0/6</span>
+        </div>
+        <div class="pill">⭐ <span id="hud-score">0</span></div>
+        <button class="hud-btn" id="btn-repeat-rules" title="Escuchar las reglas de nuevo">🔊 Reglas</button>
+        <button class="hud-btn" id="btn-toggle-audio" title="Activar o silenciar sonido">🎵 Audio</button>
+      </div>
+    </header>
+
+    <!-- Banner de guía visual -->
+    <div class="speech-banner" id="speech-banner">
+      👾 ¡Arrastra cada objeto hacia el monstruo que sí se lo puede comer!
+    </div>
+
+    <!-- Escenario de los 3 Monstruos -->
+    <main class="monsters-arena" id="monsters-arena">
+      <!-- MONSTRUO VERDE -->
+      <section class="monster-zone" data-monster="green" id="zone-green">
+        <span class="monster-name-tag" style="color:#86efac;">🟢 Verdín</span>
+        <div class="monster-avatar-wrap">
+          <svg class="monster-svg" id="svg-green" viewBox="0 0 200 200">
+            <defs>
+              <radialGradient id="gradGreen" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#86efac" />
+                <stop offset="55%" stop-color="#22c55e" />
+                <stop offset="100%" stop-color="#15803d" />
+              </radialGradient>
+            </defs>
+            <!-- Antenas -->
+            <path d="M72 45 Q55 15 45 22" stroke="#15803d" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <circle cx="45" cy="22" r="9" fill="#fde047"/>
+            <path d="M128 45 Q145 15 155 22" stroke="#15803d" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <circle cx="155" cy="22" r="9" fill="#fde047"/>
+            <!-- Brazos -->
+            <path d="M35 125 Q10 105 22 88" stroke="#16a34a" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <path d="M165 125 Q190 105 178 88" stroke="#16a34a" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <!-- Patas -->
+            <ellipse cx="72" cy="184" rx="18" ry="10" fill="#14532d"/>
+            <ellipse cx="128" cy="184" rx="18" ry="10" fill="#14532d"/>
+            <!-- Cuerpo -->
+            <path d="M40 165 C25 110 42 42 100 42 C158 42 175 110 160 165 C150 185 50 185 40 165 Z" fill="url(#gradGreen)" stroke="#14532d" stroke-width="4"/>
+            <!-- Pancita -->
+            <ellipse cx="100" cy="148" rx="38" ry="26" fill="#bbf7d0" opacity="0.65"/>
+            <!-- Ojos -->
+            <g class="eyes">
+              <circle cx="75" cy="82" r="18" fill="#fff" stroke="#14532d" stroke-width="3"/>
+              <circle class="pupil" cx="75" cy="82" r="8" fill="#0f172a"/>
+              <circle cx="72" cy="79" r="3" fill="#fff"/>
+              <circle cx="125" cy="82" r="18" fill="#fff" stroke="#14532d" stroke-width="3"/>
+              <circle class="pupil" cx="125" cy="82" r="8" fill="#0f172a"/>
+              <circle cx="122" cy="79" r="3" fill="#fff"/>
+            </g>
+            <!-- Boca Cerrada -->
+            <g class="mouth-closed">
+              <path d="M68 118 Q100 138 132 118" stroke="#14532d" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <polygon points="80,122 86,132 92,124" fill="#fff"/>
+              <polygon points="108,124 114,132 120,122" fill="#fff"/>
+            </g>
+            <!-- Boca Abierta -->
+            <g class="mouth-open">
+              <ellipse cx="100" cy="128" rx="34" ry="24" fill="#450a0a" stroke="#14532d" stroke-width="4"/>
+              <path d="M78 142 Q100 130 122 142 Q100 152 78 142 Z" fill="#f43f5e"/>
+              <polygon points="82,106 88,116 94,106" fill="#fff"/>
+              <polygon points="106,106 112,116 118,106" fill="#fff"/>
+            </g>
+          </svg>
+        </div>
+        <div class="rule-sign">
+          <div class="rule-title" id="rule-title-green">Solo frutas</div>
+          <div class="rule-sub" id="rule-sub-green">Manzana, plátano, fresa…</div>
+        </div>
+      </section>
+
+      <!-- MONSTRUO AZUL -->
+      <section class="monster-zone" data-monster="blue" id="zone-blue">
+        <span class="monster-name-tag" style="color:#93c5fd;">🔵 Azulín</span>
+        <div class="monster-avatar-wrap">
+          <svg class="monster-svg" id="svg-blue" viewBox="0 0 200 200">
+            <defs>
+              <radialGradient id="gradBlue" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#93c5fd" />
+                <stop offset="55%" stop-color="#3b82f6" />
+                <stop offset="100%" stop-color="#1d4ed8" />
+              </radialGradient>
+            </defs>
+            <!-- Cuernitos -->
+            <polygon points="58,52 44,20 76,42" fill="#fbbf24" stroke="#1e3a8a" stroke-width="3"/>
+            <polygon points="142,52 156,20 124,42" fill="#fbbf24" stroke="#1e3a8a" stroke-width="3"/>
+            <!-- Brazos -->
+            <path d="M32 120 Q8 135 20 152" stroke="#2563eb" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <path d="M168 120 Q192 135 180 152" stroke="#2563eb" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <!-- Patas -->
+            <ellipse cx="70" cy="184" rx="19" ry="10" fill="#1e3a8a"/>
+            <ellipse cx="130" cy="184" rx="19" ry="10" fill="#1e3a8a"/>
+            <!-- Cuerpo -->
+            <rect x="34" y="40" width="132" height="140" rx="58" fill="url(#gradBlue)" stroke="#1e3a8a" stroke-width="4"/>
+            <!-- Pancita -->
+            <ellipse cx="100" cy="148" rx="40" ry="24" fill="#dbeafe" opacity="0.6"/>
+            <!-- Ojos -->
+            <g class="eyes">
+              <circle cx="72" cy="80" r="19" fill="#fff" stroke="#1e3a8a" stroke-width="3"/>
+              <circle class="pupil" cx="72" cy="80" r="8.5" fill="#0f172a"/>
+              <circle cx="69" cy="77" r="3" fill="#fff"/>
+              <circle cx="128" cy="80" r="19" fill="#fff" stroke="#1e3a8a" stroke-width="3"/>
+              <circle class="pupil" cx="128" cy="80" r="8.5" fill="#0f172a"/>
+              <circle cx="125" cy="77" r="3" fill="#fff"/>
+            </g>
+            <!-- Boca Cerrada -->
+            <g class="mouth-closed">
+              <path d="M66 120 Q100 140 134 120" stroke="#1e3a8a" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <rect x="92" y="127" width="16" height="11" rx="3" fill="#fff" stroke="#1e3a8a" stroke-width="2"/>
+            </g>
+            <!-- Boca Abierta -->
+            <g class="mouth-open">
+              <ellipse cx="100" cy="128" rx="35" ry="24" fill="#450a0a" stroke="#1e3a8a" stroke-width="4"/>
+              <path d="M78 142 Q100 130 122 142 Q100 152 78 142 Z" fill="#f43f5e"/>
+              <rect x="92" y="105" width="16" height="10" rx="2" fill="#fff"/>
+            </g>
+          </svg>
+        </div>
+        <div class="rule-sign">
+          <div class="rule-title" id="rule-title-blue">Solo juguetes</div>
+          <div class="rule-sub" id="rule-sub-blue">Pelota, carrito, oso…</div>
+        </div>
+      </section>
+
+      <!-- MONSTRUO ROJO -->
+      <section class="monster-zone" data-monster="red" id="zone-red">
+        <span class="monster-name-tag" style="color:#fca5a5;">🔴 Rojito</span>
+        <div class="monster-avatar-wrap">
+          <svg class="monster-svg" id="svg-red" viewBox="0 0 200 200">
+            <defs>
+              <radialGradient id="gradRed" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fca5a5" />
+                <stop offset="55%" stop-color="#ef4444" />
+                <stop offset="100%" stop-color="#b91c1c" />
+              </radialGradient>
+            </defs>
+            <!-- Cresta / Púas -->
+            <polygon points="88,42 100,14 112,42" fill="#fde047" stroke="#7f1d1d" stroke-width="3"/>
+            <polygon points="64,48 72,22 86,44" fill="#fb923c" stroke="#7f1d1d" stroke-width="3"/>
+            <polygon points="136,48 128,22 114,44" fill="#fb923c" stroke="#7f1d1d" stroke-width="3"/>
+            <!-- Brazos -->
+            <path d="M32 122 Q12 98 28 84" stroke="#dc2626" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <path d="M168 122 Q188 98 172 84" stroke="#dc2626" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <!-- Patas -->
+            <ellipse cx="72" cy="184" rx="18" ry="10" fill="#7f1d1d"/>
+            <ellipse cx="128" cy="184" rx="18" ry="10" fill="#7f1d1d"/>
+            <!-- Cuerpo Redondo -->
+            <circle cx="100" cy="112" r="70" fill="url(#gradRed)" stroke="#7f1d1d" stroke-width="4"/>
+            <!-- Pancita -->
+            <ellipse cx="100" cy="148" rx="38" ry="22" fill="#fee2e2" opacity="0.6"/>
+            <!-- Ojos -->
+            <g class="eyes">
+              <circle cx="74" cy="84" r="18" fill="#fff" stroke="#7f1d1d" stroke-width="3"/>
+              <circle class="pupil" cx="74" cy="84" r="8" fill="#0f172a"/>
+              <circle cx="71" cy="81" r="3" fill="#fff"/>
+              <circle cx="126" cy="84" r="18" fill="#fff" stroke="#7f1d1d" stroke-width="3"/>
+              <circle class="pupil" cx="126" cy="84" r="8" fill="#0f172a"/>
+              <circle cx="123" cy="81" r="3" fill="#fff"/>
+            </g>
+            <!-- Boca Cerrada -->
+            <g class="mouth-closed">
+              <path d="M68 122 Q100 138 132 122" stroke="#7f1d1d" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <polygon points="76,124 82,114 88,125" fill="#fff"/>
+              <polygon points="112,125 118,114 124,124" fill="#fff"/>
+            </g>
+            <!-- Boca Abierta -->
+            <g class="mouth-open">
+              <ellipse cx="100" cy="130" rx="34" ry="23" fill="#450a0a" stroke="#7f1d1d" stroke-width="4"/>
+              <path d="M78 144 Q100 132 122 144 Q100 153 78 144 Z" fill="#f43f5e"/>
+              <polygon points="80,109 86,119 92,109" fill="#fff"/>
+              <polygon points="108,109 114,119 120,109" fill="#fff"/>
+            </g>
+          </svg>
+        </div>
+        <div class="rule-sign">
+          <div class="rule-title" id="rule-title-red">Solo números pares</div>
+          <div class="rule-sub" id="rule-sub-red">2, 4, 6, 8, 10…</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bandeja de objetos -->
+    <footer class="food-tray" id="food-tray">
+      <div class="item-slot" id="slot-0"></div>
+      <div class="item-slot" id="slot-1"></div>
+      <div class="item-slot" id="slot-2"></div>
+    </footer>
+  </div>
+
+  <!-- Pantalla de Inicio -->
+  <div class="overlay-screen" id="start-overlay">
+    <div class="modal-card">
+      <span class="modal-emoji">👾🍎🧸🔢</span>
+      <h2 class="modal-title">Los Monstruos Hambrientos</h2>
+      <p class="modal-desc">
+        ¡Estos tres monstruos tienen mucha hambre, pero son muy exigentes con las reglas! Arrastra cada objeto al monstruo correcto para verlos crecer.
+      </p>
+      <div class="rules-preview">
+        <div class="rule-preview-row"><span class="dot" style="background:#22c55e;"></span> Verdín: come según la regla verde</div>
+        <div class="rule-preview-row"><span class="dot" style="background:#3b82f6;"></span> Azulín: come según la regla azul</div>
+        <div class="rule-preview-row"><span class="dot" style="background:#ef4444;"></span> Rojito: come según la regla roja</div>
+      </div>
+      <button class="big-cta-btn" id="btn-start-game">▶ ¡COMENZAR A JUGAR!</button>
+    </div>
+  </div>
+
+  <!-- Pantalla de Cambio de Nivel / Victoria -->
+  <div class="overlay-screen hidden" id="level-overlay">
+    <div class="modal-card">
+      <span class="modal-emoji" id="level-modal-emoji">🎉👾🎉</span>
+      <h2 class="modal-title" id="level-modal-title">¡Nivel 2!</h2>
+      <p class="modal-desc" id="level-modal-desc">¡Los monstruos crecieron muchísimo! Ahora las reglas cambian:</p>
+      <div class="rules-preview" id="level-modal-rules"></div>
+      <button class="big-cta-btn" id="btn-next-level">🚀 ¡SIGUIENTE NIVEL!</button>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. CONFIGURACIÓN PWA (MANIFIESTO + SERVICE WORKER SEGURO)
+       ========================================================================= */
+    (function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="110" fill="#1e1b4b"/>
+        <circle cx="256" cy="275" r="165" fill="#22c55e"/>
+        <circle cx="200" cy="220" r="38" fill="#fff"/><circle cx="200" cy="220" r="16" fill="#0f172a"/>
+        <circle cx="312" cy="220" r="38" fill="#fff"/><circle cx="312" cy="220" r="16" fill="#0f172a"/>
+        <ellipse cx="256" cy="330" rx="75" ry="50" fill="#450a0a"/>
+        <circle cx="385" cy="135" r="52" fill="#ef4444"/>
+        <path d="M385 83 Q405 55 425 70" stroke="#22c55e" stroke-width="14" fill="none" stroke-linecap="round"/>
+      </svg>`;
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(iconSvg)));
+
+      const manifest = {
+        name: "Los Monstruos Hambrientos",
+        short_name: "Monstruos",
+        description: "Juego educativo de clasificación lógica y reglas para niños.",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#1e1b4b",
+        theme_color: "#1e1b4b",
+        icons: [
+          { src: iconUrl, sizes: "192x192", type: "image/svg+xml" },
+          { src: iconUrl, sizes: "512x512", type: "image/svg+xml" }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    })();
+
+    /* =========================================================================
+       2. MOTOR DE AUDIO SINTETIZADO (WEB AUDIO API) Y VOZ EN ESPAÑOL MÉXICO
+       ========================================================================= */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.mxVoice = null;
+        this.initVoice();
+      }
+
+      initAudio() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      initVoice() {
+        if (!('speechSynthesis' in window)) return;
+        const pickVoice = () => {
+          const voices = window.speechSynthesis.getVoices();
+          this.mxVoice =
+            voices.find(v => v.lang === 'es-MX') ||
+            voices.find(v => v.lang.startsWith('es-419') || v.lang.startsWith('es-US')) ||
+            voices.find(v => v.lang.startsWith('es')) ||
+            null;
+        };
+        pickVoice();
+        window.speechSynthesis.onvoiceschanged = pickVoice;
+      }
+
+      speak(text, interrupt = true) {
+        const banner = document.getElementById('speech-banner');
+        if (banner) banner.textContent = '🗣️ ' + text;
+
+        if (!this.enabled || !('speechSynthesis' in window)) return;
+        if (interrupt) window.speechSynthesis.cancel();
+
+        const utter = new SpeechSynthesisUtterance(text);
+        if (this.mxVoice) utter.voice = this.mxVoice;
+        utter.lang = 'es-MX';
+        utter.rate = 0.94;
+        utter.pitch = 1.12;
+        window.speechSynthesis.speak(utter);
+      }
+
+      playPop() {
+        if (!this.enabled) return;
+        this.initAudio();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.09);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      }
+
+      playChompAndBurp() {
+        if (!this.enabled) return;
+        this.initAudio();
+        const now = this.ctx.currentTime;
+
+        // 1. Dos mordidas rápidas ("Ñam, ñam")
+        [0, 0.13].forEach(offset => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(85, now + offset + 0.09);
+          gain.gain.setValueAtTime(0.32, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + offset + 0.1);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.11);
+        });
+
+        // 2. Sonido gracioso tipo eructo / boing feliz
+        const funnyOsc = this.ctx.createOscillator();
+        const funnyGain = this.ctx.createGain();
+        funnyOsc.type = 'sawtooth';
+        funnyOsc.frequency.setValueAtTime(115, now + 0.28);
+        funnyOsc.frequency.linearRampToValueAtTime(72, now + 0.45);
+        funnyOsc.frequency.exponentialRampToValueAtTime(260, now + 0.62);
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(650, now + 0.28);
+
+        funnyGain.gain.setValueAtTime(0.24, now + 0.28);
+        funnyGain.gain.exponentialRampToValueAtTime(0.01, now + 0.65);
+
+        funnyOsc.connect(filter);
+        filter.connect(funnyGain);
+        funnyGain.connect(this.ctx.destination);
+        funnyOsc.start(now + 0.28);
+        funnyOsc.stop(now + 0.66);
+      }
+
+      playReject() {
+        if (!this.enabled) return;
+        this.initAudio();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.linearRampToValueAtTime(110, now + 0.28);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.31);
+      }
+
+      playLevelUp() {
+        if (!this.enabled) return;
+        this.initAudio();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const now = this.ctx.currentTime + idx * 0.11;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.26, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        });
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    /* =========================================================================
+       3. MOTOR DE EFECTOS DE VIDEO / PARTÍCULAS (CANVAS 2D)
+       ========================================================================= */
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function spawnBurst(x, y, colors, count = 26, shapes = ['circle', 'star']) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = 3 + Math.random() * 7;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2.5,
+          gravity: 0.25,
+          size: 6 + Math.random() * 7,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          shape: shapes[Math.floor(Math.random() * shapes.length)],
+          alpha: 1,
+          rotation: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.2
+        });
+      }
+    }
+
+    function spawnConfetti() {
+      const palette = ['#22c55e', '#3b82f6', '#ef4444', '#facc15', '#ec4899', '#a855f7'];
+      for (let i = 0; i < 90; i++) {
+        particles.push({
+          x: Math.random() * fxCanvas.width,
+          y: -20 - Math.random() * 120,
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.5 + Math.random() * 4.5,
+          gravity: 0.06,
+          size: 8 + Math.random() * 7,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          shape: 'rect',
+          alpha: 1,
+          rotation: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.25
+        });
+      }
+    }
+
+    function drawStar(ctx, r) {
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++) {
+        ctx.lineTo(Math.cos(((18 + i * 72) * Math.PI) / 180) * r, -Math.sin(((18 + i * 72) * Math.PI) / 180) * r);
+        ctx.lineTo(Math.cos(((54 + i * 72) * Math.PI) / 180) * (r * 0.45), -Math.sin(((54 + i * 72) * Math.PI) / 180) * (r * 0.45));
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function animateFX() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.rotation += p.vRot;
+        p.alpha -= 0.014;
+
+        if (p.alpha <= 0 || p.y > fxCanvas.height + 40) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, p.alpha);
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate(p.rotation);
+        fxCtx.fillStyle = p.color;
+
+        if (p.shape === 'star') {
+          drawStar(fxCtx, p.size);
+        } else if (p.shape === 'rect') {
+          fxCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+        } else {
+          fxCtx.beginPath();
+          fxCtx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+          fxCtx.fill();
+        }
+        fxCtx.restore();
+      }
+      requestAnimationFrame(animateFX);
+    }
+    animateFX();
+
+    /* =========================================================================
+       4. BIBLIOTECA DE ILUSTRACIONES SVG BIEN DEFINIDAS
+       ========================================================================= */
+    function getNumberSVG(num, bgColor = '#ef4444') {
+      const dotsCount = num <= 10 ? num : 0;
+      let dotsSvg = '';
+      for (let i = 0; i < dotsCount; i++) {
+        const cx = 22 + (i % 5) * 14;
+        const cy = i < 5 ? 84 : 92;
+        dotsSvg += `<circle cx="${cx}" cy="${cy}" r="3.2" fill="#fef08a"/>`;
+      }
+      return `
+        <svg viewBox="0 0 100 100" width="100%" height="100%">
+          <rect x="10" y="8" width="80" height="86" rx="20" fill="${bgColor}" stroke="#1e293b" stroke-width="4"/>
+          <rect x="16" y="13" width="68" height="24" rx="12" fill="#ffffff" opacity="0.25"/>
+          <text x="50" y="64" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-size="44" fill="#ffffff" stroke="#1e293b" stroke-width="2.5">${num}</text>
+          ${dotsSvg}
+        </svg>`;
+    }
+
+    const ART_SVG = {
+      manzana_roja: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <path d="M50 26 Q54 10 68 12" stroke="#78350f" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="64" cy="18" rx="12" ry="6" transform="rotate(-25 64 18)" fill="#22c55e" stroke="#14532d" stroke-width="2"/>
+        <path d="M50 30 C25 22 14 48 22 72 C29 90 45 92 50 86 C55 92 71 90 78 72 C86 48 75 22 50 30 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="3.5"/>
+        <ellipse cx="34" cy="48" rx="6" ry="12" transform="rotate(-20 34 48)" fill="#fca5a5" opacity="0.7"/>
+      </svg>`,
+      manzana_verde: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <path d="M50 26 Q54 10 68 12" stroke="#78350f" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="64" cy="18" rx="12" ry="6" transform="rotate(-25 64 18)" fill="#16a34a" stroke="#14532d" stroke-width="2"/>
+        <path d="M50 30 C25 22 14 48 22 72 C29 90 45 92 50 86 C55 92 71 90 78 72 C86 48 75 22 50 30 Z" fill="#4ade80" stroke="#14532d" stroke-width="3.5"/>
+        <ellipse cx="34" cy="48" rx="6" ry="12" transform="rotate(-20 34 48)" fill="#dcfce7" opacity="0.8"/>
+      </svg>`,
+      platano: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <path d="M22 25 C28 65 55 82 84 74 C76 88 42 92 22 72 C10 58 12 35 22 25 Z" fill="#facc15" stroke="#854d0e" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M26 30 C32 62 56 76 80 71" stroke="#fef08a" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <rect x="18" y="20" width="8" height="8" rx="2" fill="#78350f"/>
+      </svg>`,
+      fresa: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <path d="M24 34 C20 58 38 88 50 92 C62 88 80 58 76 34 C65 26 35 26 24 34 Z" fill="#f43f5e" stroke="#881337" stroke-width="3.5"/>
+        <path d="M28 32 L40 22 L50 32 L60 22 L72 32 L58 38 L50 34 L42 38 Z" fill="#22c55e" stroke="#14532d" stroke-width="2.5"/>
+        <circle cx="40" cy="48" r="2.2" fill="#fef08a"/><circle cx="60" cy="48" r="2.2" fill="#fef08a"/>
+        <circle cx="50" cy="60" r="2.2" fill="#fef08a"/><circle cx="38" cy="70" r="2.2" fill="#fef08a"/>
+        <circle cx="62" cy="70" r="2.2" fill="#fef08a"/><circle cx="50" cy="78" r="2.2" fill="#fef08a"/>
+      </svg>`,
+      sandia: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <path d="M12 42 A38 38 0 0 0 88 42 Z" fill="#16a34a" stroke="#14532d" stroke-width="3.5"/>
+        <path d="M18 42 A32 32 0 0 0 82 42 Z" fill="#bbf7d0"/>
+        <path d="M22 42 A28 28 0 0 0 78 42 Z" fill="#ef4444"/>
+        <circle cx="38" cy="52" r="2.5" fill="#0f172a"/><circle cx="50" cy="58" r="2.5" fill="#0f172a"/>
+        <circle cx="62" cy="52" r="2.5" fill="#0f172a"/><circle cx="45" cy="48" r="2.2" fill="#0f172a"/>
+        <circle cx="56" cy="48" r="2.2" fill="#0f172a"/>
+      </svg>`,
+      cereza: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <path d="M34 62 Q48 28 60 18 Q62 34 68 62" stroke="#15803d" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="66" cy="18" rx="12" ry="6" fill="#22c55e" stroke="#14532d" stroke-width="2"/>
+        <circle cx="32" cy="70" r="16" fill="#dc2626" stroke="#7f1d1d" stroke-width="3.5"/>
+        <circle cx="68" cy="72" r="16" fill="#ef4444" stroke="#7f1d1d" stroke-width="3.5"/>
+        <circle cx="27" cy="65" r="4" fill="#fca5a5"/><circle cx="63" cy="67" r="4" fill="#fca5a5"/>
+      </svg>`,
+      pera: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <path d="M50 20 L54 10" stroke="#78350f" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M50 20 C38 20 34 38 30 50 C22 65 26 88 50 88 C74 88 78 65 70 50 C66 38 62 20 50 20 Z" fill="#a3e635" stroke="#365314" stroke-width="3.5"/>
+        <ellipse cx="38" cy="62" rx="5" ry="11" transform="rotate(-15 38 62)" fill="#ecfccb" opacity="0.75"/>
+      </svg>`,
+      limon: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <ellipse cx="50" cy="52" rx="34" ry="26" fill="#22c55e" stroke="#14532d" stroke-width="3.5"/>
+        <circle cx="16" cy="52" r="5" fill="#22c55e" stroke="#14532d" stroke-width="3"/>
+        <circle cx="84" cy="52" r="5" fill="#22c55e" stroke="#14532d" stroke-width="3"/>
+        <ellipse cx="42" cy="42" rx="12" ry="5" fill="#86efac" opacity="0.7"/>
+      </svg>`,
+      pina: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <path d="M38 34 L30 12 L46 28 L50 8 L54 28 L70 12 L62 34 Z" fill="#16a34a" stroke="#14532d" stroke-width="2.5"/>
+        <ellipse cx="50" cy="62" rx="26" ry="30" fill="#f59e0b" stroke="#78350f" stroke-width="3.5"/>
+        <path d="M32 48 L68 76 M68 48 L32 76 M28 62 L72 62 M50 34 L50 90" stroke="#b45309" stroke-width="2.5"/>
+      </svg>`,
+      melon: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <circle cx="50" cy="54" r="35" fill="#fde68a" stroke="#78350f" stroke-width="3.5"/>
+        <path d="M35 22 Q50 54 35 86 M65 22 Q50 54 65 86 M50 19 L50 89" stroke="#d97706" stroke-width="2.5" fill="none"/>
+      </svg>`,
+      uva_verde: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <path d="M50 22 L50 10" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="38" cy="36" r="11" fill="#84cc16" stroke="#365314" stroke-width="2.5"/>
+        <circle cx="62" cy="36" r="11" fill="#84cc16" stroke="#365314" stroke-width="2.5"/>
+        <circle cx="50" cy="40" r="11" fill="#a3e635" stroke="#365314" stroke-width="2.5"/>
+        <circle cx="42" cy="56" r="11" fill="#84cc16" stroke="#365314" stroke-width="2.5"/>
+        <circle cx="58" cy="56" r="11" fill="#a3e635" stroke="#365314" stroke-width="2.5"/>
+        <circle cx="50" cy="74" r="11" fill="#84cc16" stroke="#365314" stroke-width="2.5"/>
+      </svg>`,
+
+      /* JUGUETES */
+      pelota: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <circle cx="50" cy="50" r="36" fill="#38bdf8" stroke="#0f172a" stroke-width="3.5"/>
+        <path d="M22 28 Q50 50 78 28" stroke="#facc15" stroke-width="9" fill="none"/>
+        <path d="M22 72 Q50 50 78 72" stroke="#f43f5e" stroke-width="9" fill="none"/>
+        <circle cx="50" cy="50" r="36" fill="none" stroke="#0f172a" stroke-width="3.5"/>
+      </svg>`,
+      osito: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <circle cx="28" cy="26" r="12" fill="#b45309" stroke="#451a03" stroke-width="3"/>
+        <circle cx="72" cy="26" r="12" fill="#b45309" stroke="#451a03" stroke-width="3"/>
+        <circle cx="50" cy="42" r="24" fill="#d97706" stroke="#451a03" stroke-width="3"/>
+        <ellipse cx="50" cy="76" rx="22" ry="18" fill="#b45309" stroke="#451a03" stroke-width="3"/>
+        <ellipse cx="50" cy="48" rx="11" ry="8" fill="#fde68a"/>
+        <circle cx="50" cy="45" r="3.5" fill="#451a03"/>
+        <circle cx="41" cy="36" r="3" fill="#0f172a"/><circle cx="59" cy="36" r="3" fill="#0f172a"/>
+        <path d="M42 64 L50 69 L58 64 L58 72 L50 69 L42 72 Z" fill="#ef4444"/>
+      </svg>`,
+      carrito: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <path d="M24 54 L34 32 L66 32 L76 54 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="3"/>
+        <rect x="12" y="50" width="76" height="22" rx="9" fill="#ef4444" stroke="#0f172a" stroke-width="3.5"/>
+        <circle cx="30" cy="74" r="11" fill="#1e293b"/><circle cx="30" cy="74" r="5" fill="#cbd5e1"/>
+        <circle cx="70" cy="74" r="11" fill="#1e293b"/><circle cx="70" cy="74" r="5" fill="#cbd5e1"/>
+      </svg>`,
+      tren: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <rect x="20" y="24" width="12" height="18" fill="#facc15" stroke="#0f172a" stroke-width="3"/>
+        <rect x="48" y="26" width="34" height="24" rx="4" fill="#3b82f6" stroke="#0f172a" stroke-width="3"/>
+        <rect x="14" y="42" width="70" height="28" rx="6" fill="#22c55e" stroke="#0f172a" stroke-width="3.5"/>
+        <circle cx="28" cy="74" r="10" fill="#1e293b"/><circle cx="28" cy="74" r="4" fill="#fff"/>
+        <circle cx="52" cy="74" r="10" fill="#1e293b"/><circle cx="52" cy="74" r="4" fill="#fff"/>
+        <circle cx="74" cy="74" r="10" fill="#1e293b"/><circle cx="74" cy="74" r="4" fill="#fff"/>
+      </svg>`,
+      patineta: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <path d="M12 52 Q20 62 32 62 L68 62 Q80 62 88 52" stroke="#a855f7" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <circle cx="30" cy="73" r="9" fill="#facc15" stroke="#0f172a" stroke-width="3"/>
+        <circle cx="70" cy="73" r="9" fill="#facc15" stroke="#0f172a" stroke-width="3"/>
+      </svg>`,
+      bicicleta: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <circle cx="26" cy="68" r="16" fill="none" stroke="#0f172a" stroke-width="5"/>
+        <circle cx="74" cy="68" r="16" fill="none" stroke="#0f172a" stroke-width="5"/>
+        <path d="M26 68 L46 42 L68 42 L74 68 M46 42 L52 68 L26 68" stroke="#f97316" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M64 34 L74 34" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+      </svg>`,
+      trompo: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <rect x="44" y="14" width="12" height="12" rx="3" fill="#facc15" stroke="#0f172a" stroke-width="3"/>
+        <polygon points="20,38 80,38 50,84" fill="#ec4899" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M26 48 L74 48 M35 62 L65 62" stroke="#fde047" stroke-width="4"/>
+        <line x1="50" y1="84" x2="50" y2="93" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+      </svg>`,
+      canica: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <circle cx="50" cy="50" r="35" fill="#06b6d4" stroke="#0e7490" stroke-width="3.5"/>
+        <path d="M30 30 Q55 50 34 72" stroke="#fde047" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <path d="M52 24 Q72 48 56 76" stroke="#f43f5e" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <circle cx="36" cy="34" r="6" fill="#fff" opacity="0.8"/>
+      </svg>`,
+      dado: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <rect x="18" y="18" width="64" height="64" rx="14" fill="#ffffff" stroke="#1e293b" stroke-width="4"/>
+        <circle cx="34" cy="34" r="6" fill="#ef4444"/><circle cx="66" cy="34" r="6" fill="#ef4444"/>
+        <circle cx="50" cy="50" r="6" fill="#ef4444"/>
+        <circle cx="34" cy="66" r="6" fill="#ef4444"/><circle cx="66" cy="66" r="6" fill="#ef4444"/>
+      </svg>`,
+      patito: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <ellipse cx="52" cy="66" rx="28" ry="20" fill="#facc15" stroke="#854d0e" stroke-width="3"/>
+        <circle cx="38" cy="38" r="16" fill="#facc15" stroke="#854d0e" stroke-width="3"/>
+        <polygon points="14,40 26,35 26,45" fill="#f97316" stroke="#854d0e" stroke-width="2"/>
+        <circle cx="34" cy="34" r="3" fill="#0f172a"/>
+      </svg>`,
+      conejo_peluche: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <ellipse cx="38" cy="22" rx="7" ry="18" fill="#f472b6" stroke="#831843" stroke-width="3"/>
+        <ellipse cx="62" cy="22" rx="7" ry="18" fill="#f472b6" stroke="#831843" stroke-width="3"/>
+        <circle cx="50" cy="46" r="21" fill="#f9a8d4" stroke="#831843" stroke-width="3"/>
+        <ellipse cx="50" cy="78" rx="20" ry="16" fill="#f472b6" stroke="#831843" stroke-width="3"/>
+        <circle cx="43" cy="42" r="3" fill="#0f172a"/><circle cx="57" cy="42" r="3" fill="#0f172a"/>
+        <circle cx="50" cy="49" r="3" fill="#be185d"/>
+      </svg>`,
+      pelota_tela: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <circle cx="50" cy="50" r="35" fill="#c084fc" stroke="#581c87" stroke-width="3.5"/>
+        <path d="M50 15 L50 85 M15 50 L85 50" stroke="#fde047" stroke-width="4" stroke-dasharray="6 4"/>
+        <circle cx="50" cy="50" r="10" fill="#f472b6"/>
+      </svg>`,
+      avion: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <path d="M14 54 L44 46 L52 18 L62 18 L58 46 L84 44 L90 34 L94 34 L90 52 L94 68 L90 68 L84 58 L58 56 L62 82 L52 82 L44 54 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+      </svg>`,
+      cohete: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <path d="M50 12 C68 30 70 58 64 74 L36 74 C30 58 32 30 50 12 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="3.5"/>
+        <path d="M50 12 C58 22 62 30 63 36 L37 36 C38 30 42 22 50 12 Z" fill="#ef4444"/>
+        <polygon points="34,58 18,76 36,72" fill="#ef4444" stroke="#0f172a" stroke-width="2.5"/>
+        <polygon points="66,58 82,76 64,72" fill="#ef4444" stroke="#0f172a" stroke-width="2.5"/>
+        <circle cx="50" cy="50" r="9" fill="#38bdf8" stroke="#0f172a" stroke-width="3"/>
+        <polygon points="42,74 50,92 58,74" fill="#facc15"/>
+      </svg>`,
+      papalote: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <polygon points="50,12 80,44 50,76 20,44" fill="#facc15" stroke="#0f172a" stroke-width="3.5"/>
+        <line x1="50" y1="12" x2="50" y2="76" stroke="#ef4444" stroke-width="3"/>
+        <line x1="20" y1="44" x2="80" y2="44" stroke="#3b82f6" stroke-width="3"/>
+        <path d="M50 76 Q62 84 48 92" stroke="#ec4899" stroke-width="3.5" fill="none"/>
+      </svg>`,
+      helicoptero: `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <line x1="22" y1="24" x2="82" y2="24" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+        <line x1="52" y1="24" x2="52" y2="36" stroke="#0f172a" stroke-width="4"/>
+        <ellipse cx="54" cy="52" rx="26" ry="18" fill="#22c55e" stroke="#0f172a" stroke-width="3.5"/>
+        <path d="M28 52 L10 46 L10 58 Z" fill="#22c55e" stroke="#0f172a" stroke-width="3"/>
+        <path d="M38 76 L72 76" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+      </svg>`
+    };
+
+    /* =========================================================================
+       5. DEFINICIÓN DE LOS 5 NIVELES DE DIFICULTAD PROGRESIVA
+       ========================================================================= */
+    const LEVELS = [
+      {
+        level: 1,
+        name: "Clasificación Básica",
+        targetCount: 6,
+        introVoice: "Nivel uno. Verdín solo come frutas. Azulín solo come juguetes. Rojito solo come números pares.",
+        rules: {
+          green: { title: "Solo frutas", sub: "Manzana, plátano, fresa…", voice: "Verdín solo come frutas" },
+          blue:  { title: "Solo juguetes", sub: "Carrito, osito, pelota…", voice: "Azulín solo come juguetes" },
+          red:   { title: "Números pares", sub: "2, 4, 6, 8, 10", voice: "Rojito solo come números pares" }
+        },
+        items: [
+          { label: "Manzana", target: "green", svg: ART_SVG.manzana_roja },
+          { label: "Plátano", target: "green", svg: ART_SVG.platano },
+          { label: "Fresa",   target: "green", svg: ART_SVG.fresa },
+          { label: "Sandía",  target: "green", svg: ART_SVG.sandia },
+          { label: "Pelota",  target: "blue",  svg: ART_SVG.pelota },
+          { label: "Osito",   target: "blue",  svg: ART_SVG.osito },
+          { label: "Carrito", target: "blue",  svg: ART_SVG.carrito },
+          { label: "Trompo",  target: "blue",  svg: ART_SVG.trompo },
+          { label: "Número 2", target: "red",  svg: getNumberSVG(2, "#ef4444") },
+          { label: "Número 4", target: "red",  svg: getNumberSVG(4, "#f97316") },
+          { label: "Número 6", target: "red",  svg: getNumberSVG(6, "#ec4899") },
+          { label: "Número 8", target: "red",  svg: getNumberSVG(8, "#8b5cf6") }
+        ]
+      },
+      {
+        level: 2,
+        name: "Color, Tamaño y Cantidad",
+        targetCount: 6,
+        introVoice: "¡Nivel dos! Ahora pon mucha atención. Verdín solo come frutas rojas. Azulín solo come juguetes pequeños. Rojito solo come números mayores que cinco.",
+        rules: {
+          green: { title: "Frutas rojas", sub: "Manzana roja, fresa, cereza", voice: "Verdín solo come frutas rojas" },
+          blue:  { title: "Juguetes pequeños", sub: "Canica, dado, patito mini", voice: "Azulín solo come juguetes pequeños" },
+          red:   { title: "Mayores que 5", sub: "6, 7, 8, 9, 10", voice: "Rojito solo come números mayores que cinco" }
+        },
+        items: [
+          { label: "Manzana roja", target: "green", svg: ART_SVG.manzana_roja },
+          { label: "Fresa roja",   target: "green", svg: ART_SVG.fresa },
+          { label: "Cereza roja",  target: "green", svg: ART_SVG.cereza },
+          { label: "Sandía roja",  target: "green", svg: ART_SVG.sandia },
+          { label: "Canica",       target: "blue",  small: true, svg: ART_SVG.canica },
+          { label: "Dado",         target: "blue",  small: true, svg: ART_SVG.dado },
+          { label: "Patito mini",  target: "blue",  small: true, svg: ART_SVG.patito },
+          { label: "Trompito",     target: "blue",  small: true, svg: ART_SVG.trompo },
+          { label: "Número 6",     target: "red",   svg: getNumberSVG(6, "#ef4444") },
+          { label: "Número 7",     target: "red",   svg: getNumberSVG(7, "#3b82f6") },
+          { label: "Número 9",     target: "red",   svg: getNumberSVG(9, "#16a34a") },
+          { label: "Número 10",    target: "red",   svg: getNumberSVG(10, "#9333ea") }
+        ]
+      },
+      {
+        level: 3,
+        name: "Atributos Especiales",
+        targetCount: 6,
+        introVoice: "¡Nivel tres! Verdín solo come frutas amarillas o verdes. Azulín solo come juguetes con ruedas. Rojito solo come números impares.",
+        rules: {
+          green: { title: "Amarillas o verdes", sub: "Plátano, pera, limón", voice: "Verdín solo come frutas amarillas o verdes" },
+          blue:  { title: "Con ruedas", sub: "Carrito, tren, patineta", voice: "Azulín solo come juguetes con ruedas" },
+          red:   { title: "Números impares", sub: "1, 3, 5, 7, 9", voice: "Rojito solo come números impares" }
+        },
+        items: [
+          { label: "Plátano",   target: "green", svg: ART_SVG.platano },
+          { label: "Pera",      target: "green", svg: ART_SVG.pera },
+          { label: "Limón",     target: "green", svg: ART_SVG.limon },
+          { label: "Piña",      target: "green", svg: ART_SVG.pina },
+          { label: "Carrito",   target: "blue",  svg: ART_SVG.carrito },
+          { label: "Tren",      target: "blue",  svg: ART_SVG.tren },
+          { label: "Patineta",  target: "blue",  svg: ART_SVG.patineta },
+          { label: "Bicicleta", target: "blue",  svg: ART_SVG.bicicleta },
+          { label: "Número 1",  target: "red",   svg: getNumberSVG(1, "#ef4444") },
+          { label: "Número 3",  target: "red",   svg: getNumberSVG(3, "#f59e0b") },
+          { label: "Número 5",  target: "red",   svg: getNumberSVG(5, "#ec4899") },
+          { label: "Número 9",  target: "red",   svg: getNumberSVG(9, "#6366f1") }
+        ]
+      },
+      {
+        level: 4,
+        name: "Peluches y Números Chicos",
+        targetCount: 6,
+        introVoice: "¡Nivel cuatro! Verdín solo come frutas grandes. Azulín solo come juguetes suaves de peluche o tela. Rojito solo come números menores que seis.",
+        rules: {
+          green: { title: "Frutas grandes", sub: "Sandía, piña, melón", voice: "Verdín solo come frutas grandes" },
+          blue:  { title: "Juguetes suaves", sub: "Osito, conejo, pelota tela", voice: "Azulín solo come juguetes suaves" },
+          red:   { title: "Menores que 6", sub: "1, 2, 3, 4, 5", voice: "Rojito solo come números menores que seis" }
+        },
+        items: [
+          { label: "Sandía",        target: "green", svg: ART_SVG.sandia },
+          { label: "Piña",          target: "green", svg: ART_SVG.pina },
+          { label: "Melón",         target: "green", svg: ART_SVG.melon },
+          { label: "Osito suave",   target: "blue",  svg: ART_SVG.osito },
+          { label: "Conejito",      target: "blue",  svg: ART_SVG.conejo_peluche },
+          { label: "Pelota tela",   target: "blue",  svg: ART_SVG.pelota_tela },
+          { label: "Número 1",      target: "red",   svg: getNumberSVG(1, "#dc2626") },
+          { label: "Número 3",      target: "red",   svg: getNumberSVG(3, "#2563eb") },
+          { label: "Número 4",      target: "red",   svg: getNumberSVG(4, "#16a34a") },
+          { label: "Número 5",      target: "red",   svg: getNumberSVG(5, "#d97706") }
+        ]
+      },
+      {
+        level: 5,
+        name: "¡Reto Maestro!",
+        targetCount: 6,
+        introVoice: "¡Último nivel, reto maestro! Verdín solo come frutas verdes. Azulín solo come juguetes que vuelan. Rojito solo come decenas, de diez en diez.",
+        rules: {
+          green: { title: "Solo frutas verdes", sub: "Pera, limón, manzana verde", voice: "Verdín solo come frutas verdes" },
+          blue:  { title: "Juguetes voladores", sub: "Avión, cohete, papalote", voice: "Azulín solo come juguetes que vuelan" },
+          red:   { title: "De 10 en 10", sub: "10, 20, 30, 40, 50", voice: "Rojito solo come números de diez en diez" }
+        },
+        items: [
+          { label: "Manzana verde", target: "green", svg: ART_SVG.manzana_verde },
+          { label: "Pera verde",    target: "green", svg: ART_SVG.pera },
+          { label: "Limón verde",   target: "green", svg: ART_SVG.limon },
+          { label: "Uvas verdes",   target: "green", svg: ART_SVG.uva_verde },
+          { label: "Avión",         target: "blue",  svg: ART_SVG.avion },
+          { label: "Cohete",        target: "blue",  svg: ART_SVG.cohete },
+          { label: "Papalote",      target: "blue",  svg: ART_SVG.papalote },
+          { label: "Helicóptero",   target: "blue",  svg: ART_SVG.helicoptero },
+          { label: "Número 10",     target: "red",   svg: getNumberSVG(10, "#ef4444") },
+          { label: "Número 20",     target: "red",   svg: getNumberSVG(20, "#3b82f6") },
+          { label: "Número 30",     target: "red",   svg: getNumberSVG(30, "#16a34a") },
+          { label: "Número 40",     target: "red",   svg: getNumberSVG(40, "#9333ea") }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       6. ESTADO DEL JUEGO Y LÓGICA INTERACTIVA (ARRASTRAR Y TOCAR)
+       ========================================================================= */
+    const state = {
+      levelIdx: 0,
+      fedCount: 0,
+      score: 0,
+      monsterScales: { green: 1, blue: 1, red: 1 },
+      queue: [],
+      selectedSlot: null,
+      activeDrag: null
+    };
+
+    const FUNNY_PRAISES = [
+      "¡Ñam, ñam! ¡Qué delicioso!",
+      "¡Buurp! ¡Perdón, estaba riquísimo!",
+      "¡Excelente! ¡Sigo creciendo!",
+      "¡Yumi, yumi! ¡Ese sí es mi favorito!",
+      "¡Muy bien! ¡Acertaste la regla!"
+    ];
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildBalancedQueue(levelObj) {
+      const byTarget = {
+        green: shuffle(levelObj.items.filter(i => i.target === 'green')),
+        blue: shuffle(levelObj.items.filter(i => i.target === 'blue')),
+        red: shuffle(levelObj.items.filter(i => i.target === 'red'))
+      };
+      const result = [];
+      for (let i = 0; i < 3; i++) {
+        ['green', 'blue', 'red'].forEach(t => {
+          const pool = byTarget[t];
+          result.push(pool[i % pool.length]);
+        });
+      }
+      return shuffle(result);
+    }
+
+    function updateHUD() {
+      const lvl = LEVELS[state.levelIdx];
+      document.getElementById('hud-level').textContent = lvl.level;
+      document.getElementById('hud-count').textContent = `${state.fedCount}/${lvl.targetCount}`;
+      document.getElementById('hud-score').textContent = state.score;
+      const pct = Math.min(100, (state.fedCount / lvl.targetCount) * 100);
+      document.getElementById('hud-progress').style.width = pct + '%';
+    }
+
+    function applyMonsterVisuals() {
+      const lvl = LEVELS[state.levelIdx];
+      ['green', 'blue', 'red'].forEach(color => {
+        document.getElementById(`rule-title-${color}`).textContent = lvl.rules[color].title;
+        document.getElementById(`rule-sub-${color}`).textContent = lvl.rules[color].sub;
+        const svg = document.getElementById(`svg-${color}`);
+        svg.style.setProperty('--m-scale', state.monsterScales[color]);
+      });
+    }
+
+    function fillTraySlots() {
+      for (let s = 0; s < 3; s++) {
+        const slot = document.getElementById(`slot-${s}`);
+        if (!slot.firstElementChild && state.queue.length > 0) {
+          const itemData = state.queue.shift();
+          const card = createDraggableCard(itemData, s);
+          slot.appendChild(card);
+        }
+      }
+    }
+
+    function createDraggableCard(itemData, slotIdx) {
+      const card = document.createElement('div');
+      card.className = 'draggable-item';
+      card.dataset.target = itemData.target;
+      card.dataset.label = itemData.label;
+      card.dataset.slot = slotIdx;
+
+      if (itemData.small) {
+        const tag = document.createElement('span');
+        tag.className = 'size-tag';
+        tag.textContent = 'Pequeño';
+        card.appendChild(tag);
+      }
+
+      const art = document.createElement('div');
+      art.className = 'item-art' + (itemData.small ? ' size-small' : '');
+      art.innerHTML = itemData.svg;
+
+      const lbl = document.createElement('div');
+      lbl.className = 'item-label';
+      lbl.textContent = itemData.label;
+
+      card.appendChild(art);
+      card.appendChild(lbl);
+
+      setupPointerDrag(card);
+      return card;
+    }
+
+    /* =========================================================================
+       7. ARRASTRE SUAVE TÁCTIL / MOUSE Y SEGUIMIENTO OCULAR DE MONSTRUOS
+       ========================================================================= */
+    function updateMonsterEyes(clientX, clientY) {
+      document.querySelectorAll('.monster-svg').forEach(svg => {
+        const rect = svg.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = Math.max(-5, Math.min(5, (clientX - cx) / 35));
+        const dy = Math.max(-4, Math.min(4, (clientY - cy) / 35));
+        svg.querySelectorAll('.pupil').forEach(p => {
+          p.setAttribute('transform', `translate(${dx}, ${dy})`);
+        });
+      });
+    }
+
+    function resetMonsterEyes() {
+      document.querySelectorAll('.pupil').forEach(p => {
+        p.setAttribute('transform', 'translate(0, 0)');
+      });
+    }
+
+    function getHoveredMonsterZone(x, y) {
+      const zones = document.querySelectorAll('.monster-zone');
+      let found = null;
+      zones.forEach(z => {
+        const r = z.getBoundingClientRect();
+        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+          found = z;
+        }
+        z.classList.toggle('hovered', found === z);
+      });
+      return found;
+    }
+
+    function setupPointerDrag(card) {
+      let startX = 0, startY = 0, moved = false;
+
+      card.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        sound.initAudio();
+        sound.playPop();
+
+        // Lee en voz alta el nombre del objeto al tocarlo
+        sound.speak(card.dataset.label, true);
+
+        startX = e.clientX;
+        startY = e.clientY;
+        moved = false;
+        card.setPointerCapture(e.pointerId);
+        card.classList.add('dragging');
+        state.activeDrag = card;
+      });
+
+      card.addEventListener('pointermove', e => {
+        if (state.activeDrag !== card) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
+
+        card.style.transform = `translate(${dx}px, ${dy}px) scale(1.1) rotate(${dx * 0.04}deg)`;
+        updateMonsterEyes(e.clientX, e.clientY);
+        getHoveredMonsterZone(e.clientX, e.clientY);
+      });
+
+      card.addEventListener('pointerup', e => {
+        if (state.activeDrag !== card) return;
+        card.releasePointerCapture(e.pointerId);
+        card.classList.remove('dragging');
+        state.activeDrag = null;
+        resetMonsterEyes();
+
+        const targetZone = getHoveredMonsterZone(e.clientX, e.clientY);
+        document.querySelectorAll('.monster-zone').forEach(z => z.classList.remove('hovered'));
+
+        if (targetZone) {
+          card.style.transform = '';
+          evaluateFeed(card, targetZone.dataset.monster, e.clientX, e.clientY);
+        } else if (!moved) {
+          // Soporte táctil alternativo: seleccionar tarjeta para luego tocar monstruo
+          card.style.transform = '';
+          document.querySelectorAll('.draggable-item').forEach(c => c.classList.remove('selected'));
+          card.classList.add('selected');
+          state.selectedSlot = card;
+        } else {
+          // Regresa suavemente a su lugar
+          card.style.transform = '';
+        }
+      });
+    }
+
+    // Permitir tocar un monstruo para escuchar su regla o darle el objeto seleccionado
+    document.querySelectorAll('.monster-zone').forEach(zone => {
+      zone.addEventListener('click', () => {
+        sound.initAudio();
+        const mColor = zone.dataset.monster;
+        if (state.selectedSlot) {
+          const rect = zone.getBoundingClientRect();
+          const card = state.selectedSlot;
+          state.selectedSlot = null;
+          card.classList.remove('selected');
+          evaluateFeed(card, mColor, rect.left + rect.width / 2, rect.top + rect.height / 2);
+        } else {
+          const lvl = LEVELS[state.levelIdx];
+          sound.speak(lvl.rules[mColor].voice, true);
+          const svg = document.getElementById(`svg-${mColor}`);
+          svg.classList.remove('chomp');
+          void svg.offsetWidth;
+          svg.classList.add('chomp');
+        }
+      });
+    });
+
+    /* =========================================================================
+       8. EVALUACIÓN DE RESPUESTA (CRECIMIENTO, AUDIO Y PROGRESIÓN)
+       ========================================================================= */
+    function evaluateFeed(card, monsterColor, fxX, fxY) {
+      const correctTarget = card.dataset.target;
+      const svg = document.getElementById(`svg-${monsterColor}`);
+      const lvl = LEVELS[state.levelIdx];
+
+      if (correctTarget === monsterColor) {
+        // ¡ACIERTO!
+        sound.playChompAndBurp();
+
+        // Animación de masticar y crecer
+        svg.classList.remove('chomp', 'reject');
+        svg.classList.add('eating');
+        void svg.offsetWidth;
+        svg.classList.add('chomp');
+        setTimeout(() => svg.classList.remove('eating'), 520);
+
+        state.monsterScales[monsterColor] = Math.min(1.42, state.monsterScales[monsterColor] + 0.13);
+        svg.style.setProperty('--m-scale', state.monsterScales[monsterColor]);
+
+        // Efectos visuales de migajas y estrellas
+        const colorMap = {
+          green: ['#4ade80', '#fde047', '#ffffff'],
+          blue: ['#60a5fa', '#fde047', '#ffffff'],
+          red: ['#f87171', '#fde047', '#ffffff']
+        };
+        spawnBurst(fxX, fxY, colorMap[monsterColor], 28, ['circle', 'star']);
+
+        // Actualizar puntuación y progreso
+        state.score += 10;
+        state.fedCount += 1;
+        card.remove();
+        updateHUD();
+
+        if (state.fedCount >= lvl.targetCount) {
+          setTimeout(() => handleLevelComplete(), 750);
+        } else {
+          const praise = FUNNY_PRAISES[Math.floor(Math.random() * FUNNY_PRAISES.length)];
+          sound.speak(praise, true);
+          setTimeout(fillTraySlots, 280);
+        }
+      } else {
+        // ERROR: el monstruo rechaza el objeto y recuerda su regla
+        sound.playReject();
+        svg.classList.remove('chomp', 'reject');
+        void svg.offsetWidth;
+        svg.classList.add('reject');
+
+        spawnBurst(fxX, fxY, ['#94a3b8', '#f87171'], 12, ['circle']);
+        const ruleHint = lvl.rules[monsterColor].voice;
+        sound.speak(`¡Guácala! Recuerda que ${ruleHint}. ¡Inténtalo con otro!`, true);
+      }
+    }
+
+    function handleLevelComplete() {
+      sound.playLevelUp();
+      spawnConfetti();
+
+      const modal = document.getElementById('level-overlay');
+      const title = document.getElementById('level-modal-title');
+      const desc = document.getElementById('level-modal-desc');
+      const rulesBox = document.getElementById('level-modal-rules');
+      const btn = document.getElementById('btn-next-level');
+      const emoji = document.getElementById('level-modal-emoji');
+
+      if (state.levelIdx + 1 < LEVELS.length) {
+        const nextLvl = LEVELS[state.levelIdx + 1];
+        emoji.textContent = '🎉👾⭐';
+        title.textContent = `¡Completaste el Nivel ${state.levelIdx + 1}!`;
+        desc.textContent = `¡Mira qué grandes crecieron los monstruos! Prepárate para el Nivel ${nextLvl.level}: ${nextLvl.name}.`;
+        rulesBox.innerHTML = `
+          <div class="rule-preview-row"><span class="dot" style="background:#22c55e;"></span> Verdín: ${nextLvl.rules.green.title}</div>
+          <div class="rule-preview-row"><span class="dot" style="background:#3b82f6;"></span> Azulín: ${nextLvl.rules.blue.title}</div>
+          <div class="rule-preview-row"><span class="dot" style="background:#ef4444;"></span> Rojito: ${nextLvl.rules.red.title}</div>
+        `;
+        btn.textContent = `▶ JUGAR NIVEL ${nextLvl.level}`;
+        sound.speak(`¡Felicidades! Subiste al nivel ${nextLvl.level}.`, true);
+      } else {
+        emoji.textContent = '🏆👑👾';
+        title.textContent = '¡Eres un Maestro de las Reglas!';
+        desc.textContent = `¡Alimentaste correctamente a todos los monstruos y lograste ${state.score} puntos!`;
+        rulesBox.innerHTML = `
+          <div class="rule-preview-row" style="justify-content:center;">🌟 ¡Todos los monstruos están súper felices y llenos! 🌟</div>
+        `;
+        btn.textContent = '🔄 VOLVER A JUGAR DESDE EL NIVEL 1';
+        sound.speak('¡Felicidades campeón! Completaste todos los niveles de Los Monstruos Hambrientos.', true);
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function startLevel(idx) {
+      state.levelIdx = idx;
+      state.fedCount = 0;
+      state.monsterScales = { green: 1, blue: 1, red: 1 };
+      state.selectedSlot = null;
+
+      // Limpiar bandeja actual
+      for (let s = 0; s < 3; s++) {
+        document.getElementById(`slot-${s}`).innerHTML = '';
+      }
+
+      const lvl = LEVELS[state.levelIdx];
+      state.queue = buildBalancedQueue(lvl);
+      applyMonsterVisuals();
+      updateHUD();
+      fillTraySlots();
+      sound.speak(lvl.introVoice, true);
+    }
+
+    /* =========================================================================
+       9. CONTROLES DE INTERFAZ
+       ========================================================================= */
+    document.getElementById('btn-start-game').addEventListener('click', () => {
+      sound.initAudio();
+      document.getElementById('start-overlay').classList.add('hidden');
+      startLevel(0);
+    });
+
+    document.getElementById('btn-next-level').addEventListener('click', () => {
+      sound.initAudio();
+      document.getElementById('level-overlay').classList.add('hidden');
+      if (state.levelIdx + 1 < LEVELS.length) {
+        startLevel(state.levelIdx + 1);
+      } else {
+        state.score = 0;
+        startLevel(0);
+      }
+    });
+
+    document.getElementById('btn-repeat-rules').addEventListener('click', () => {
+      sound.initAudio();
+      const lvl = LEVELS[state.levelIdx];
+      sound.speak(lvl.introVoice, true);
+    });
+
+    document.getElementById('btn-toggle-audio').addEventListener('click', e => {
+      sound.enabled = !sound.enabled;
+      const btn = e.currentTarget;
+      btn.textContent = sound.enabled ? '🎵 Audio' : '🔇 Silencio';
+      btn.classList.toggle('audio-off', !sound.enabled);
+      if (!sound.enabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+  </script>
+</body>
+</html>
